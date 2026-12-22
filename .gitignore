@@ -8,7 +8,7 @@ node_modules/
 !.yarn/releases
 !.yarn/versions
 
-# Next.js, build output, and caches (also inside the retained Figma source)
+# Next.js, build output, and caches in this project or nested checkouts
 .next/
 out/
 .vercel/

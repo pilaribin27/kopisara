@@ -21,9 +21,8 @@ npm run build
 - `app/` menyimpan halaman beranda, peta, herbal, panduan kemah, dan tentang.
 - `components/` menyimpan navigasi, katalog herbal, ikon, dan peta Leaflet.
 - `data/content.ts` menyimpan konten situs yang dipakai komponen.
-- `assets/map.geojson` adalah sumber geometri; langkah otomatis sebelum `dev` dan `build` menyalinnya ke `data/map.json` untuk halaman peta. `assets/layer.kml` adalah berkas KML sumber.
+- `assets/map.geojson` adalah satu-satunya sumber geometri dan dibaca langsung saat halaman peta dirender di server. `assets/layer.kml` adalah berkas KML sumber.
 - `public/images/`, `public/branding/`, dan `public/docs/` menyimpan aset publik yang dipakai website.
-- `assets/redesignfigma/code/` menyimpan ekspor desain Figma sebagai referensi.
 
 Situs ini memakai data dan aset lokal, tanpa koneksi database. Perubahan konten atau geometri diterbitkan bersama deployment berikutnya.
 
