@@ -1,0 +1,112 @@
+"use client";
+
+import Image from "next/image";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Circle, CircleMarker, GeoJSON, MapContainer, TileLayer, Tooltip, useMap } from "react-leaflet";
+import type { Feature, FeatureCollection, GeoJsonProperties, Geometry } from "geojson";
+import type { Layer } from "leaflet";
+import type { MapZone, Spot } from "@/data/content";
+
+type Selection = { kind: "spot"; spot: Spot } | { kind: "zone"; zone: MapZone };
+
+function MapEffects({ spots, onSetLocate, onMessage }: { spots: Spot[]; onSetLocate: (action: () => void) => void; onMessage: (message: string) => void }) {
+  const map = useMap();
+  const fitted = useRef(false);
+  const [myLocation, setMyLocation] = useState<{ latitude: number; longitude: number; accuracy: number } | null>(null);
+
+  useEffect(() => {
+    if (fitted.current || spots.length === 0) return;
+    const points = spots.map((spot) => [spot.latitude, spot.longitude] as [number, number]);
+    map.fitBounds(points, { padding: [48, 48], maxZoom: 15, animate: false });
+    fitted.current = true;
+  }, [map, spots]);
+
+  useEffect(() => {
+    onSetLocate(() => {
+      onMessage("Meminta izin lokasi perangkat…");
+      if (!navigator.geolocation) {
+        onMessage("Perangkat ini tidak mendukung lokasi.");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setMyLocation({ latitude: position.coords.latitude, longitude: position.coords.longitude, accuracy: position.coords.accuracy });
+          map.flyTo([position.coords.latitude, position.coords.longitude], 16, { duration: 0.7 });
+          onMessage(`Lokasi GPS perangkat ditemukan (akurasi ±${Math.round(position.coords.accuracy)} m).`);
+        },
+        (error) => onMessage(error.code === error.PERMISSION_DENIED ? "Izin lokasi ditolak. Kamu tetap bisa memilih titik pada peta." : "Lokasi belum tersedia. Coba lagi di area dengan sinyal GPS lebih baik."),
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 },
+      );
+    });
+  }, [map, onMessage, onSetLocate]);
+
+  return myLocation ? <><Circle center={[myLocation.latitude, myLocation.longitude]} radius={myLocation.accuracy} pathOptions={{ color: "#1677ff", weight: 1, fillColor: "#1677ff", fillOpacity: 0.12 }} /><CircleMarker center={[myLocation.latitude, myLocation.longitude]} radius={8} pathOptions={{ color: "white", weight: 3, fillColor: "#1677ff", fillOpacity: 1 }}><Tooltip direction="top">Titik Anda di sini</Tooltip></CircleMarker></> : null;
+}
+
+export default function LeafletMap({ spots, zones, routeData }: { spots: Spot[]; zones: MapZone[]; routeData: FeatureCollection<Geometry, GeoJsonProperties> }) {
+  const initialSpot = spots.find((spot) => spot.slug === "pilaribin27") ?? spots[0];
+  const [selectedKey, setSelectedKey] = useState(initialSpot ? `spot:${initialSpot.slug}` : "");
+  const [showMainRoute, setShowMainRoute] = useState(true);
+  const [showCurugRoute, setShowCurugRoute] = useState(true);
+  const [showZones, setShowZones] = useState(true);
+  const [showSpots, setShowSpots] = useState(true);
+  const [showTiles, setShowTiles] = useState(true);
+  const [message, setMessage] = useState("");
+  const [locateAction, setLocateAction] = useState<() => void>(() => {});
+  const registerLocate = useCallback((action: () => void) => setLocateAction(() => action), []);
+
+  const selected: Selection | null = selectedKey.startsWith("zone:")
+    ? (() => { const zone = zones.find((item) => `zone:${item.slug}` === selectedKey); return zone ? { kind: "zone", zone } : null; })()
+    : (() => { const spot = spots.find((item) => `spot:${item.slug}` === selectedKey); return spot ? { kind: "spot", spot } : null; })();
+
+  const mainRouteData = useMemo(() => ({ ...routeData, features: routeData.features.filter((feature) => feature.geometry.type === "LineString" && feature.properties?.slug !== "curug-route") }), [routeData]);
+  const curugRouteData = useMemo(() => ({ ...routeData, features: routeData.features.filter((feature) => feature.properties?.slug === "curug-route") }), [routeData]);
+  const zoneData = useMemo(() => ({ ...routeData, features: routeData.features.filter((feature) => feature.geometry.type === "Polygon") }), [routeData]);
+  const onEachZone = useCallback((feature: Feature<Geometry, GeoJsonProperties>, layer: Layer) => {
+    const slug = String(feature.properties?.slug ?? "");
+    layer.on("click", () => setSelectedKey(`zone:${slug}`));
+  }, []);
+
+  return (
+    <div className="map-layout">
+      <div className="map-frame">
+        <MapContainer center={[-7.3106, 107.998]} zoom={14} minZoom={11} maxZoom={19} scrollWheelZoom>
+          {showTiles && <TileLayer attribution='Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics' url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" maxZoom={19} />}
+          {showMainRoute && <GeoJSON data={mainRouteData} style={{ color: "#ffe500", weight: 5, opacity: 0.98, lineCap: "round", lineJoin: "round" }} />}
+          {showCurugRoute && <GeoJSON data={curugRouteData} style={{ color: "#ffe500", weight: 5, opacity: 1, lineCap: "round", lineJoin: "round" }} />}
+          {showZones && <GeoJSON data={zoneData} style={(feature) => ({ color: feature?.properties?.category === "coffee" ? "#805c3c" : "#1aaf52", weight: 2, fillColor: feature?.properties?.category === "coffee" ? "#a97b4f" : "#33d466", fillOpacity: 0.48 })} onEachFeature={onEachZone} />}
+          {showSpots && spots.map((spot) => <CircleMarker key={spot.slug} center={[spot.latitude, spot.longitude]} radius={spot.slug === "curug-cigadog" ? 9 : 7} pathOptions={{ color: "#fffefa", weight: 3, fillColor: spot.category === "camping" ? "#e6b800" : spot.category === "fasilitas" ? "#e93d48" : "#233d2c", fillOpacity: 1 }} eventHandlers={{ click: () => setSelectedKey(`spot:${spot.slug}`) }}>
+            <Tooltip direction="top" offset={[0, -9]}>{spot.name}{spot.approximate ? " · perkiraan" : ""}</Tooltip>
+          </CircleMarker>)}
+          <MapEffects spots={spots} onMessage={setMessage} onSetLocate={registerLocate} />
+        </MapContainer>
+        <div className="map-controls" aria-label="Kontrol layer peta">
+          <button className="map-control" type="button" onClick={locateAction}>⌖ Posisi saya</button>
+          <button className={`map-control${showMainRoute ? " active" : ""}`} type="button" aria-pressed={showMainRoute} onClick={() => setShowMainRoute((value) => !value)}>Jalur utama</button>
+          <button className={`map-control${showCurugRoute ? " active" : ""}`} type="button" aria-pressed={showCurugRoute} onClick={() => setShowCurugRoute((value) => !value)}>Arah Curug</button>
+          <button className={`map-control${showZones ? " active" : ""}`} type="button" aria-pressed={showZones} onClick={() => setShowZones((value) => !value)}>Kebun kopi & bambu</button>
+          <button className={`map-control${showSpots ? " active" : ""}`} type="button" aria-pressed={showSpots} onClick={() => setShowSpots((value) => !value)}>Titik kawasan</button>
+          <button className={`map-control${!showTiles ? " active" : ""}`} type="button" aria-pressed={!showTiles} onClick={() => setShowTiles((value) => !value)}>{showTiles ? "Peta statis · hemat data" : "Aktifkan citra satelit"}</button>
+        </div>
+        {!showTiles && <span className="static-label">Peta statis · jalur, titik, dan zonasi tetap terlihat</span>}
+      </div>
+      <aside className="map-panel">
+        <span className="eyebrow">Informasi & legenda</span><h2>Kawasan wisata KOPISARA</h2>
+        <div className="map-legend"><span className="legend-row"><i className="legend-line main" /> Jalur trekking utama</span><span className="legend-row"><i className="legend-line curug" /> Jalur perkiraan ke Curug</span><span className="legend-row"><i className="legend-patch coffee" /> 2 area Kebun Kopi · perkiraan</span><span className="legend-row"><i className="legend-patch bamboo" /> 2 area Bambu dan Rotan · perkiraan</span></div>
+        <div className="spot-list">{spots.map((spot) => <button key={spot.slug} className={`spot-button${selectedKey === `spot:${spot.slug}` ? " selected" : ""}`} type="button" onClick={() => setSelectedKey(`spot:${spot.slug}`)}><span className="spot-dot" /><span><strong>{spot.name}</strong><small>{spot.category === "camping" ? "Area camping" : spot.category === "fasilitas" ? "Fasilitas / titik kumpul" : spot.approximate ? "Titik perkiraan" : "Titik wisata"}</small></span></button>)}</div>
+        {selected?.kind === "spot" && <section className="map-detail" aria-live="polite">
+          <span className="eyebrow">Detail titik</span><h3>{selected.spot.name}</h3>
+          {selected.spot.imageUrl && <Image className="map-detail-image" src={selected.spot.imageUrl} alt={`Foto ${selected.spot.name}`} width={640} height={420} />}
+          {selected.spot.logoUrl && <Image className="spot-logo" src={selected.spot.logoUrl} alt="Logo pilaribin27" width={96} height={96} />}
+          <p>{selected.spot.shortDescription}</p>
+          <p><strong>Catatan:</strong> {selected.spot.safetyNote}</p>
+          {selected.spot.approximate && <p className="map-approx-note">Posisi titik ini perkiraan dari screenshot, bukan koordinat survei.</p>}
+          {selected.spot.gmapsLink && <a className="button small" href={selected.spot.gmapsLink} target="_blank" rel="noreferrer">Arah Google Maps ↗</a>}
+        </section>}
+        {selected?.kind === "zone" && <section className="map-detail" aria-live="polite"><span className="eyebrow">Detail zonasi</span><h3>{selected.zone.name}</h3><Image className="map-detail-image" src={selected.zone.imageUrl} alt={`Foto ${selected.zone.name}`} width={640} height={420} /><p>{selected.zone.description}</p><p className="map-approx-note">Batas area adalah perkiraan dari screenshot peta.</p></section>}
+        <p className="map-message" aria-live="polite">{message}</p>
+        <p className="map-data-note">Citra satelit memerlukan internet. Titik dan geometri berlabel perkiraan perlu diverifikasi di lapangan.</p>
+      </aside>
+    </div>
+  );
+}
