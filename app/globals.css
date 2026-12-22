@@ -307,6 +307,11 @@ body:has(.map-page) .site-footer { display: none; }
 .legend-patch { width: 16px; height: 16px; flex: none; margin-inline: 5px; border-radius: 3px; }
 .legend-patch.coffee { background: #a97b4f; }
 .legend-patch.bamboo { background: #33d466; }
+.track-downloads { display: grid; gap: 8px; margin-top: 22px; padding: 14px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper); }
+.track-downloads > strong { font-size: 14px; }
+.track-downloads > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.track-downloads .button { min-height: 38px; padding: 7px 12px; font-size: 13px; }
+.track-downloads small { color: var(--muted); font-size: 12px; line-height: 1.45; }
 .spot-list { display: grid; border-top: 1px solid var(--rule); }
 .spot-button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 8px 12px 0; border: 0; border-bottom: 1px solid var(--rule); background: transparent; text-align: left; transition: padding 0.15s ease, background 0.15s ease; }
 .spot-button:hover { padding-left: 8px; background: var(--tint); }

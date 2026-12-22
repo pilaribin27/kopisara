@@ -6,9 +6,44 @@ import { Circle, CircleMarker, GeoJSON, MapContainer, TileLayer, Tooltip, useMap
 import type { Feature, FeatureCollection, GeoJsonProperties, Geometry } from "geojson";
 import type { Layer } from "leaflet";
 import type { MapZone, Spot } from "@/data/content";
-import { IconExternal, IconLocate } from "@/components/icons";
+import { IconDownload, IconExternal, IconLocate } from "@/components/icons";
 
 type Selection = { kind: "spot"; spot: Spot } | { kind: "zone"; zone: MapZone };
+type TrackFormat = "gpx" | "kml";
+
+function escapeXml(value: string) {
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;");
+}
+
+function coordinateText(coordinate: number[]) {
+  const [longitude, latitude, elevation] = coordinate;
+  return elevation === undefined ? `${longitude},${latitude}` : `${longitude},${latitude},${elevation}`;
+}
+
+function downloadTrack(routeData: FeatureCollection<Geometry, GeoJsonProperties>, format: TrackFormat) {
+  const tracks = routeData.features.flatMap((feature) => {
+    const name = String(feature.properties?.name ?? "Jalur Bukit Pasir Halang");
+    const description = feature.properties?.slug === "curug-route" ? "Cabang Curug hasil digitasi perkiraan." : "Track utama dari rekaman jalur Bukit Pasir Halang.";
+    if (feature.geometry.type === "LineString") return [{ name, description, segments: [feature.geometry.coordinates] }];
+    if (feature.geometry.type === "MultiLineString") return [{ name, description, segments: feature.geometry.coordinates }];
+    return [];
+  });
+  if (!tracks.length) return;
+
+  const content = format === "gpx"
+    ? `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="KOPISARA" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>Jalur Bukit Pasir Halang</name><desc>Track utama dan cabang Curug jika tersedia.</desc></metadata>${tracks.map((track) => `<trk><name>${escapeXml(track.name)}</name><desc>${escapeXml(track.description)}</desc>${track.segments.map((segment) => `<trkseg>${segment.map(([longitude, latitude, elevation]) => `<trkpt lat="${latitude}" lon="${longitude}">${elevation === undefined ? "" : `<ele>${elevation}</ele>`}</trkpt>`).join("")}</trkseg>`).join("")}</trk>`).join("")}</gpx>`
+    : `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Jalur Bukit Pasir Halang</name>${tracks.map((track) => `<Placemark><name>${escapeXml(track.name)}</name><description>${escapeXml(track.description)}</description>${track.segments.length === 1 ? `<LineString><tessellate>1</tessellate><coordinates>${track.segments[0].map(coordinateText).join(" ")}</coordinates></LineString>` : `<MultiGeometry>${track.segments.map((segment) => `<LineString><tessellate>1</tessellate><coordinates>${segment.map(coordinateText).join(" ")}</coordinates></LineString>`).join("")}</MultiGeometry>`}</Placemark>`).join("")}</Document></kml>`;
+
+  const blob = new Blob([content], { type: format === "gpx" ? "application/gpx+xml;charset=utf-8" : "application/vnd.google-earth.kml+xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `jalur-bukit-pasir-halang.${format}`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 function MapEffects({ spots, onSetLocate, onMessage }: { spots: Spot[]; onSetLocate: (action: () => void) => void; onMessage: (message: string) => void }) {
   const map = useMap();
@@ -103,6 +138,11 @@ export default function LeafletMap({ spots, zones, routeData }: { spots: Spot[];
         <div className="map-legend"><span className="legend-row"><i className="legend-line main" /> Jalur trekking utama</span><span className="legend-row"><i className="legend-line curug" /> Jalur perkiraan ke Curug</span><span className="legend-row"><i className="legend-patch coffee" /> 2 area Kebun Kopi (perkiraan)</span><span className="legend-row"><i className="legend-patch bamboo" /> 2 area Bambu dan Rotan (perkiraan)</span></div>
         <h2 className="sub">Titik kawasan</h2>
         <div className="spot-list">{spots.map((spot) => <button key={spot.slug} className={`spot-button${selectedKey === `spot:${spot.slug}` ? " selected" : ""}`} type="button" aria-pressed={selectedKey === `spot:${spot.slug}`} onClick={() => setSelectedKey(`spot:${spot.slug}`)}><span className="spot-dot" /><span><strong>{spot.name}</strong><small>{spot.category === "camping" ? "Area camping" : spot.category === "fasilitas" ? "Fasilitas / titik kumpul" : spot.approximate ? "Titik perkiraan" : "Titik wisata"}</small></span></button>)}</div>
+        <section className="track-downloads" aria-label="Unduh track kawasan">
+          <strong>Unduh track untuk navigasi</strong>
+          <div><button className="button secondary small" type="button" onClick={() => downloadTrack(routeData, "gpx")}><IconDownload size={16} /> GPX</button><button className="button secondary small" type="button" onClick={() => downloadTrack(routeData, "kml")}><IconDownload size={16} /> KML</button></div>
+          <small>Track utama dan cabang Curug ikut diunduh terpisah. Cabang Curug masih perkiraan.</small>
+        </section>
         {selected?.kind === "spot" && <section className="map-detail" aria-live="polite">
           <h2>{selected.spot.name}</h2>
           {selected.spot.imageUrl && <Image className="map-detail-image" src={selected.spot.imageUrl} alt={`Foto ${selected.spot.name}`} width={640} height={420} />}
