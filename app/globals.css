@@ -280,7 +280,10 @@ main { flex: 1; }
 .footer-wordmark { display: block; margin-bottom: 10px; color: var(--paper); font-size: 15px; font-weight: 800; letter-spacing: 0.14em; }
 .footer-about p { max-width: 42ch; font-size: 15px; }
 .footer-links { display: flex; flex-direction: column; gap: 8px; font-size: 15px; font-weight: 600; }
-.footer-links a:hover { color: var(--gold); }
+.footer-social { display: flex; min-width: 140px; flex-direction: column; align-items: flex-start; gap: 8px; font-size: 15px; font-weight: 600; }
+.footer-social h2 { margin-bottom: 2px; color: var(--paper); font-family: var(--font-body); font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.footer-social a { display: inline-flex; align-items: center; gap: 7px; }
+.footer-links a:hover, .footer-social a:hover { color: var(--gold); }
 .footer-credit { padding-top: 20px; font-size: 13px; }
 
 /* ---------- Map ---------- */

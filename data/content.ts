@@ -28,6 +28,12 @@ export type CampSection = { slug: string; title: string; content: string };
 export type MapZone = { slug: string; name: string; category: "coffee" | "bamboo"; imageUrl: string; description: string; approximate: true };
 export type GalleryItem = { title: string; caption: string; imageUrl?: string; status: "segera-hadir"; kind: "foto" | "live-report" | "after-movie" };
 
+export const socialLinks = [
+  { name: "TikTok", url: "https://www.tiktok.com/@wisata.pilaribin27" },
+  { name: "Instagram", url: "https://www.instagram.com/wisata.pilaribin27" },
+  { name: "YouTube", url: "https://youtube.com/@wisata.pilaribin27" },
+];
+
 export const plantImageBySlug: Record<string, string> = {
   babandotan: "/images/tanaman/babandotan.webp",
   "bayam-duri": "/images/tanaman/bayamduri.webp",

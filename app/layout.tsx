@@ -4,6 +4,7 @@ import Image from "next/image";
 import { Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import SiteNav from "@/components/site-nav";
+import { socialLinks } from "@/data/content";
 
 const sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 const serif = Newsreader({ subsets: ["latin"], variable: "--font-serif", display: "swap", style: ["normal", "italic"] });
@@ -44,6 +45,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <Link href="/herbal">Herbal SEHATARA</Link>
                 <Link href="/kemah">Panduan camp</Link>
                 <Link href="/tentang">Tentang</Link>
+              </nav>
+              <nav className="footer-social" aria-label="Sosial media resmi kawasan">
+                <h2>Sosial media</h2>
+                {socialLinks.map((social) => <a key={social.name} href={social.url} target="_blank" rel="noopener noreferrer">{social.name}<span aria-hidden="true">↗</span></a>)}
               </nav>
             </div>
             <p className="footer-credit">KKN Tematik 27 Universitas Siliwangi · 2026</p>
