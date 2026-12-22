@@ -52,6 +52,7 @@ export default function LeafletMap({ spots, zones, routeData }: { spots: Spot[];
   const [showZones, setShowZones] = useState(true);
   const [showSpots, setShowSpots] = useState(true);
   const [showTiles, setShowTiles] = useState(true);
+  const [mobilePanelOpen, setMobilePanelOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [locateAction, setLocateAction] = useState<() => void>(() => {});
   const registerLocate = useCallback((action: () => void) => setLocateAction(() => action), []);
@@ -69,7 +70,7 @@ export default function LeafletMap({ spots, zones, routeData }: { spots: Spot[];
   }, []);
 
   return (
-    <div className="map-layout">
+    <div className={`map-layout${mobilePanelOpen ? " mobile-panel-open" : ""}`}>
       <div className="map-frame">
         <MapContainer center={[-7.3106, 107.998]} zoom={14} minZoom={11} maxZoom={19} scrollWheelZoom>
           {showTiles && <TileLayer attribution='Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics' url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" maxZoom={19} />}
@@ -91,7 +92,11 @@ export default function LeafletMap({ spots, zones, routeData }: { spots: Spot[];
         </div>
         {!showTiles && <span className="static-label">Peta statis · jalur, titik, dan zonasi tetap terlihat</span>}
       </div>
-      <aside className="map-panel">
+      <button className="mobile-panel-toggle" type="button" aria-controls="map-information-panel" aria-expanded={mobilePanelOpen} onClick={() => setMobilePanelOpen((open) => !open)}>
+        {mobilePanelOpen ? "Tutup informasi" : "Info peta & detail"}
+      </button>
+      <aside className={`map-panel${mobilePanelOpen ? " mobile-open" : ""}`} id="map-information-panel">
+        <button className="mobile-panel-close" type="button" aria-label="Tutup informasi peta" onClick={() => setMobilePanelOpen(false)}>Tutup ×</button>
         <h1>Peta kawasan</h1>
         <p className="intro">Bukit Pasir Halang, Cigalontang. Pilih titik atau area untuk melihat foto dan keterangan.</p>
         <h2 className="sub">Legenda</h2>
