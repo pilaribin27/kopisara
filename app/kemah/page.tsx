@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { IconAlert, IconArrow } from "@/components/icons";
 import { kejoraGallery, localCampSections } from "@/data/content";
 
 export const metadata: Metadata = { title: "Camp dan panduan berkunjung" };
+
+const kindLabel = { foto: "Foto", "live-report": "Live report", "after-movie": "After-movie" } as const;
 
 function ContentBlock({ content }: { content: string }) {
   const lines = content.split("\n").map((line) => line.trim()).filter(Boolean);
@@ -13,25 +16,64 @@ function ContentBlock({ content }: { content: string }) {
 }
 
 export default function CampPage() {
-  const sections = localCampSections;
-  const gallery = kejoraGallery;
   return (
     <main>
-      <section className="page-hero"><div className="container"><span className="eyebrow">Jelajah dengan bijak</span><h1>Ruang untuk berkemah.</h1><p className="lead">Informasi praktis untuk menyiapkan kunjungan ke Bukit Pasir Halang dan menjaga kawasan bersama.</p></div></section>
-      <section className="content-section container">
-        <div className="safety-banner"><span aria-hidden="true">⌖</span><div><strong>Konfirmasi kondisi sebelum berangkat.</strong><p>Informasi akses, fasilitas, dan cuaca dapat berubah. Hubungi pengelola setempat untuk memastikan kondisi terbaru.</p></div></div>
-        <div className="section-list">{sections.map((section) => <article className="card" key={section.slug}><span className="eyebrow">Panduan kawasan</span><h2 style={{ marginTop: 10, fontSize: 25 }}>{section.title}</h2><ContentBlock content={section.content} /></article>)}</div>
-        <section className="section compact">
-          <div className="section-heading"><div><span className="eyebrow">KEJORA · KKN Tematik 27 × DKR</span><h2>Jejak kegiatan</h2></div><p>Perkemahan dan penanaman pohon · 26–27 Desember 2026.</p></div>
-          <div className="card-grid">{gallery.map((item) => <article className="card gallery-card" key={item.kind}>
-            <div className={`gallery-placeholder gallery-${item.kind}`}><span aria-hidden="true">{item.kind === "after-movie" ? "▶" : item.kind === "live-report" ? "◉" : "▧"}</span><b>Segera hadir</b></div>
-            <h3 style={{ marginTop: 15 }}>{item.title}</h3><p>{item.caption}</p>
-          </article>)}</div>
-          <div className="certificate-note"><span aria-hidden="true">✦</span><p><strong>Sertifikat resmi kegiatan</strong> disiapkan bagi sekolah dan peserta yang terlibat.</p></div>
+      <header className="page-head">
+        <div className="container">
+          <p className="kicker">Jelajah dengan bijak</p>
+          <h1>Panduan berkemah</h1>
+          <p className="lead">Informasi praktis untuk menyiapkan kunjungan ke Bukit Pasir Halang dan menjaga kawasan bersama.</p>
+        </div>
+      </header>
+
+      <div className="page-body container">
+        <div className="notice" role="note">
+          <IconAlert size={20} />
+          <div><strong>Konfirmasi kondisi sebelum berangkat.</strong>Informasi akses, fasilitas, dan cuaca dapat berubah. Hubungi pengelola setempat untuk memastikan kondisi terbaru.</div>
+        </div>
+
+        <div className="guide">
+          <nav className="guide-nav" aria-label="Daftar isi panduan">
+            <p>Isi panduan</p>
+            <ol>{localCampSections.map((section) => <li key={section.slug}><a href={`#${section.slug}`}>{section.title}</a></li>)}</ol>
+          </nav>
+          <div>
+            {localCampSections.map((section, i) => (
+              <section className="guide-section" id={section.slug} key={section.slug}>
+                <span className="num">{String(i + 1).padStart(2, "0")}</span>
+                <h2>{section.title}</h2>
+                <div className="body"><ContentBlock content={section.content} /></div>
+              </section>
+            ))}
+          </div>
+        </div>
+
+        <section className="section" id="jejak" style={{ paddingBottom: 0 }}>
+          <div className="section-head">
+            <h2>Jejak kegiatan KEJORA</h2>
+            <p>KKN Tematik 27 bersama DKR. Perkemahan dan penanaman pohon, 26–27 Desember 2026.</p>
+          </div>
+          <div className="log-grid">
+            {kejoraGallery.map((item) => (
+              <article key={item.kind}>
+                <div className="placeholder"><b>Segera hadir</b><span className="muted" style={{ fontSize: 13 }}>{kindLabel[item.kind]}</span></div>
+                <h3>{item.title}</h3>
+                <p>{item.caption}</p>
+              </article>
+            ))}
+          </div>
+          <p className="aside-note"><strong>Sertifikat resmi kegiatan</strong> disiapkan bagi sekolah dan peserta yang terlibat.</p>
         </section>
-        <article className="card contact-card" style={{ marginBottom: 28 }}><span className="eyebrow">Kontak pengelola</span><h2 style={{ marginTop: 10, fontSize: 27 }}>Segera hadir.</h2><p className="muted" style={{ marginBottom: 0 }}>Informasi kontak pengelola akan ditambahkan setelah siap dipublikasikan.</p></article>
-        <div className="feature-band"><div><span className="eyebrow">Bawa pulang kenangan, bukan sampah</span><h2>Jaga jejakmu tetap ringan.</h2><p>Hormati satwa dan tanaman, gunakan jalur yang ditandai, dan ikuti arahan pengelola.</p></div><Link className="button" href="/peta">Lihat peta kawasan →</Link></div>
-      </section>
+
+        <div className="contact">
+          <h2 style={{ fontSize: 28 }}>Kontak pengelola</h2>
+          <p className="muted">Segera hadir. Informasi kontak akan ditambahkan setelah siap dipublikasikan.</p>
+        </div>
+
+        <div className="button-row" style={{ marginTop: 40 }}>
+          <Link className="button" href="/peta">Lihat peta kawasan <IconArrow size={18} /></Link>
+        </div>
+      </div>
     </main>
   );
 }

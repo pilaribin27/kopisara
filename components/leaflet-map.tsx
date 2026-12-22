@@ -6,6 +6,7 @@ import { Circle, CircleMarker, GeoJSON, MapContainer, TileLayer, Tooltip, useMap
 import type { Feature, FeatureCollection, GeoJsonProperties, Geometry } from "geojson";
 import type { Layer } from "leaflet";
 import type { MapZone, Spot } from "@/data/content";
+import { IconExternal, IconLocate } from "@/components/icons";
 
 type Selection = { kind: "spot"; spot: Spot } | { kind: "zone"; zone: MapZone };
 
@@ -81,7 +82,7 @@ export default function LeafletMap({ spots, zones, routeData }: { spots: Spot[];
           <MapEffects spots={spots} onMessage={setMessage} onSetLocate={registerLocate} />
         </MapContainer>
         <div className="map-controls" aria-label="Kontrol layer peta">
-          <button className="map-control" type="button" onClick={locateAction}>⌖ Posisi saya</button>
+          <button className="map-control" type="button" onClick={locateAction}><IconLocate size={16} /> Posisi saya</button>
           <button className={`map-control${showMainRoute ? " active" : ""}`} type="button" aria-pressed={showMainRoute} onClick={() => setShowMainRoute((value) => !value)}>Jalur utama</button>
           <button className={`map-control${showCurugRoute ? " active" : ""}`} type="button" aria-pressed={showCurugRoute} onClick={() => setShowCurugRoute((value) => !value)}>Arah Curug</button>
           <button className={`map-control${showZones ? " active" : ""}`} type="button" aria-pressed={showZones} onClick={() => setShowZones((value) => !value)}>Kebun kopi & bambu</button>
@@ -91,19 +92,22 @@ export default function LeafletMap({ spots, zones, routeData }: { spots: Spot[];
         {!showTiles && <span className="static-label">Peta statis · jalur, titik, dan zonasi tetap terlihat</span>}
       </div>
       <aside className="map-panel">
-        <span className="eyebrow">Informasi & legenda</span><h2>Kawasan wisata KOPISARA</h2>
-        <div className="map-legend"><span className="legend-row"><i className="legend-line main" /> Jalur trekking utama</span><span className="legend-row"><i className="legend-line curug" /> Jalur perkiraan ke Curug</span><span className="legend-row"><i className="legend-patch coffee" /> 2 area Kebun Kopi · perkiraan</span><span className="legend-row"><i className="legend-patch bamboo" /> 2 area Bambu dan Rotan · perkiraan</span></div>
-        <div className="spot-list">{spots.map((spot) => <button key={spot.slug} className={`spot-button${selectedKey === `spot:${spot.slug}` ? " selected" : ""}`} type="button" onClick={() => setSelectedKey(`spot:${spot.slug}`)}><span className="spot-dot" /><span><strong>{spot.name}</strong><small>{spot.category === "camping" ? "Area camping" : spot.category === "fasilitas" ? "Fasilitas / titik kumpul" : spot.approximate ? "Titik perkiraan" : "Titik wisata"}</small></span></button>)}</div>
+        <h1>Peta kawasan</h1>
+        <p className="intro">Bukit Pasir Halang, Cigalontang. Pilih titik atau area untuk melihat foto dan keterangan.</p>
+        <h2 className="sub">Legenda</h2>
+        <div className="map-legend"><span className="legend-row"><i className="legend-line main" /> Jalur trekking utama</span><span className="legend-row"><i className="legend-line curug" /> Jalur perkiraan ke Curug</span><span className="legend-row"><i className="legend-patch coffee" /> 2 area Kebun Kopi (perkiraan)</span><span className="legend-row"><i className="legend-patch bamboo" /> 2 area Bambu dan Rotan (perkiraan)</span></div>
+        <h2 className="sub">Titik kawasan</h2>
+        <div className="spot-list">{spots.map((spot) => <button key={spot.slug} className={`spot-button${selectedKey === `spot:${spot.slug}` ? " selected" : ""}`} type="button" aria-pressed={selectedKey === `spot:${spot.slug}`} onClick={() => setSelectedKey(`spot:${spot.slug}`)}><span className="spot-dot" /><span><strong>{spot.name}</strong><small>{spot.category === "camping" ? "Area camping" : spot.category === "fasilitas" ? "Fasilitas / titik kumpul" : spot.approximate ? "Titik perkiraan" : "Titik wisata"}</small></span></button>)}</div>
         {selected?.kind === "spot" && <section className="map-detail" aria-live="polite">
-          <span className="eyebrow">Detail titik</span><h3>{selected.spot.name}</h3>
+          <h2>{selected.spot.name}</h2>
           {selected.spot.imageUrl && <Image className="map-detail-image" src={selected.spot.imageUrl} alt={`Foto ${selected.spot.name}`} width={640} height={420} />}
           {selected.spot.logoUrl && <Image className="spot-logo" src={selected.spot.logoUrl} alt="Logo pilaribin27" width={96} height={96} />}
           <p>{selected.spot.shortDescription}</p>
           <p><strong>Catatan:</strong> {selected.spot.safetyNote}</p>
           {selected.spot.approximate && <p className="map-approx-note">Posisi titik ini perkiraan dari screenshot, bukan koordinat survei.</p>}
-          {selected.spot.gmapsLink && <a className="button small" href={selected.spot.gmapsLink} target="_blank" rel="noreferrer">Arah Google Maps ↗</a>}
+          {selected.spot.gmapsLink && <a className="button small" href={selected.spot.gmapsLink} target="_blank" rel="noreferrer">Arah Google Maps <IconExternal size={16} /></a>}
         </section>}
-        {selected?.kind === "zone" && <section className="map-detail" aria-live="polite"><span className="eyebrow">Detail zonasi</span><h3>{selected.zone.name}</h3><Image className="map-detail-image" src={selected.zone.imageUrl} alt={`Foto ${selected.zone.name}`} width={640} height={420} /><p>{selected.zone.description}</p><p className="map-approx-note">Batas area adalah perkiraan dari screenshot peta.</p></section>}
+        {selected?.kind === "zone" && <section className="map-detail" aria-live="polite"><h2>{selected.zone.name}</h2><Image className="map-detail-image" src={selected.zone.imageUrl} alt={`Foto ${selected.zone.name}`} width={640} height={420} /><p>{selected.zone.description}</p><p className="map-approx-note">Batas area adalah perkiraan dari screenshot peta.</p></section>}
         <p className="map-message" aria-live="polite">{message}</p>
         <p className="map-data-note">Citra satelit memerlukan internet. Titik dan geometri berlabel perkiraan perlu diverifikasi di lapangan.</p>
       </aside>

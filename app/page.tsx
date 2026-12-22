@@ -1,74 +1,113 @@
 import Image from "next/image";
 import Link from "next/link";
+import { IconArrow } from "@/components/icons";
+import { localPlants, localSpots } from "@/data/content";
 
-const programs = [
-  { index: "01", title: "pilaribin27", copy: "Area camping ground dan titik jelajah pada jalur Pasir Halang.", href: "/peta", link: "Lihat peta" },
-  { index: "02", title: "SEHATARA", copy: "Belajar tentang hipertensi dan mengenal 12 tanaman herbal setempat.", href: "/herbal", link: "Jelajahi herbal" },
-  { index: "03", title: "KEJORA", copy: "Cerita perkemahan dan penanaman pohon KKN Tematik 27 UNSIL 2026.", href: "/kemah", link: "Kenal kegiatan" },
+const sections = [
+  { href: "/peta", title: "Peta kawasan", copy: "Jalur trekking, titik wisata, kebun kopi, dan hutan bambu. Tersedia mode peta statis untuk sinyal yang lemah." },
+  { href: "/herbal", title: "Herbal SEHATARA", copy: "Profil tanaman herbal setempat, lengkap dengan catatan keamanan dan batas bukti ilmiahnya." },
+  { href: "/kemah", title: "Panduan camp", copy: "Akses dan parkir, perlengkapan, tata letak tenda di pilaribin27, serta etika menjaga kawasan." },
+  { href: "/tentang", title: "Tentang", copy: "Profil KOPISARA, KKN Tematik 27, serta pihak-pihak yang terlibat dalam program." },
+];
+
+const places = [
+  { slug: "curug-cigadog", label: "Daya tarik", className: "wide" },
+  { slug: "pasir-halang", label: "Pintu masuk jalur", className: "tall" },
+  { slug: "ibin", label: "Titik kawasan", className: "" },
+  { slug: "kebun-kopi", label: "Kebun kopi", className: "" },
+];
+
+const preparation = [
+  "Pastikan kondisi jalur, cuaca, dan fasilitas kepada pengelola setempat sebelum berangkat.",
+  "Bawa air minum, jas hujan, lampu, kotak P3K, dan kantong sampah.",
+  "Tetap di jalur yang ditandai. Jangan merusak tanaman atau mengganggu satwa.",
+  "Bawa pulang semua sampahmu.",
 ];
 
 export default function Home() {
+  const spotBySlug = Object.fromEntries(localSpots.map((spot) => [spot.slug, spot]));
   return (
     <main>
-      <section className="hero">
-        <div className="container hero-grid">
-          <div className="hero-copy">
-            <span className="eyebrow">Jelajah alam · Belajar · Bertumbuh</span>
-            <h1>Temukan cerita <span>Pasir Halang.</span></h1>
-            <p className="lead">KOPISARA menghubungkan peta kawasan, informasi wisata, edukasi kesehatan, dan ruang alam di Desa Cigalontang.</p>
-            <div className="button-row">
-              <Link className="button" href="/peta">Buka peta kawasan <span aria-hidden="true">↗</span></Link>
-              <Link className="button secondary" href="/herbal">Kenali SEHATARA</Link>
+      <section className="home-hero">
+        <div className="container">
+          <div className="hero-grid">
+            <div className="hero-copy">
+              <p className="kicker">Hutan Lindung · Desa Cigalontang, Tasikmalaya</p>
+              <h1>Bukit Pasir Halang</h1>
+              <p className="lead">Peta jalur, titik kemah, dan panduan berkunjung untuk kawasan hutan lindung di Cigalontang. Disusun oleh KKN Tematik 27 Universitas Siliwangi bersama warga dan pengelola setempat.</p>
+              <div className="button-row">
+                <Link className="button" href="/peta">Buka peta kawasan <IconArrow size={18} /></Link>
+                <Link className="text-link" href="/kemah">Panduan berkunjung</Link>
+              </div>
             </div>
-            <div className="stat-row" aria-label="Informasi kawasan">
-              <div className="stat"><strong>12</strong><span>tanaman herbal</span></div>
-              <div className="stat"><strong>1</strong><span>jalur pada peta</span></div>
-              <div className="stat"><strong>2026</strong><span>KEJORA · UNSIL</span></div>
-            </div>
+            <figure className="hero-photo">
+              <div className="ratio"><Image src="/images/spot/pilar.webp" alt="Pemandangan lembah dan perbukitan dari area pilaribin27" width={1200} height={900} sizes="(max-width: 1020px) 100vw, 560px" priority /></div>
+              <figcaption>Pemandangan dari area camping pilaribin27.</figcaption>
+            </figure>
           </div>
-          <div className="hero-art" aria-label="Ilustrasi simbolik kawasan alam">
-            <div className="hero-orbit" />
-            <div className="hero-emblem"><div><strong>KOPISARA</strong><span>RUANG ALAM CIGALONTANG</span></div></div>
-          </div>
+          <dl className="facts">
+            <div><dt>Status kawasan</dt><dd>Hutan lindung</dd></div>
+            <div><dt>Desa</dt><dd>Cigalontang</dd></div>
+            <div><dt>Titik pada peta</dt><dd>{localSpots.length} lokasi</dd></div>
+            <div><dt>Profil herbal</dt><dd>{localPlants.length} tanaman</dd></div>
+          </dl>
         </div>
       </section>
 
       <section className="section container">
-        <div className="section-heading">
-          <div><span className="eyebrow">Satu kawasan, banyak cerita</span><h2>Kenali programnya</h2></div>
-          <p>Mulai dari titik yang ingin kamu kunjungi, atau baca informasi kawasan sebelum berangkat.</p>
-        </div>
-        <div className="card-grid">
-          {programs.map((program) => (
-            <article className="card feature-card" key={program.index}>
-              <span className="card-index">{program.index}</span>
-              <h3>{program.title}</h3>
-              <p>{program.copy}</p>
-              <Link className="text-link" href={program.href}>{program.link} <span aria-hidden="true">→</span></Link>
-            </article>
+        <div className="section-head"><h2>Isi situs ini</h2></div>
+        <ul className="index-list">
+          {sections.map((item, i) => (
+            <li key={item.href}>
+              <Link className="index-row" href={item.href}>
+                <span className="num">{String(i + 1).padStart(2, "0")}</span>
+                <h3>{item.title}</h3>
+                <p>{item.copy}</p>
+                <IconArrow size={22} />
+              </Link>
+            </li>
           ))}
+        </ul>
+      </section>
+
+      <section className="section container" style={{ paddingTop: 0 }}>
+        <div className="section-head">
+          <h2>Beberapa titik di kawasan</h2>
+          <Link className="text-link" href="/peta">Lihat semuanya di peta <IconArrow size={16} /></Link>
+        </div>
+        <div className="place-grid">
+          {places.map((place) => {
+            const spot = spotBySlug[place.slug];
+            if (!spot?.imageUrl) return null;
+            return (
+              <figure className={`place ${place.className}`} key={place.slug}>
+                <div className="ratio"><Image src={spot.imageUrl} alt={`Foto ${spot.name}`} width={1200} height={900} sizes="(max-width: 760px) 100vw, 560px" /></div>
+                <figcaption><strong>{spot.name}</strong><span>{place.label}</span></figcaption>
+              </figure>
+            );
+          })}
         </div>
       </section>
 
-      <section className="section soft-section">
-        <div className="container split-section">
-          <div className="image-panel">
-            <Image src="/branding/desa-cigalontang.webp" alt="Lambang Desa Cigalontang" width={210} height={210} />
-            <div className="image-caption">Hutan Lindung Bukit Pasir Halang · Desa Cigalontang</div>
-          </div>
+      <section className="section container" style={{ paddingTop: 0 }}>
+        <div className="prep">
           <div>
-            <span className="eyebrow">Kenali sebelum menjelajah</span>
-            <h2>Alam yang dijaga bersama.</h2>
-            <p className="lead">Rencanakan perjalanan dengan informasi jalur yang tersedia, ikuti arahan pengelola, dan bawa kembali sampahmu.</p>
-            <div className="button-row"><Link className="button" href="/kemah">Panduan berkunjung</Link><Link className="button secondary" href="/tentang">Tentang kawasan</Link></div>
+            <h2>Sebelum berangkat</h2>
+            <p className="muted">Empat hal yang paling sering terlewat. Panduan lengkapnya ada di halaman camp.</p>
+            <Link className="text-link" href="/kemah">Baca panduan lengkap <IconArrow size={16} /></Link>
           </div>
+          <ol>{preparation.map((item) => <li key={item}>{item}</li>)}</ol>
         </div>
       </section>
 
-      <section className="section container">
-        <div className="feature-band">
-          <div><span className="eyebrow">Rencanakan perjalanan</span><h2>Mulai dari peta.</h2><p>Temukan titik kawasan yang sudah tercatat dan buka arahan perjalanan melalui Google Maps.</p></div>
-          <Link className="button" href="/peta">Jelajahi peta <span aria-hidden="true">↗</span></Link>
+      <section className="band">
+        <div className="container event">
+          <div className="event-date">26–27 Desember<small>KEJORA 2026 · Perkemahan dan penanaman pohon</small></div>
+          <div>
+            <h2>Kegiatan KKN Tematik 27 bersama DKR</h2>
+            <p>Perkemahan dan penanaman pohon di Bukit Pasir Halang. Dokumentasi foto, laporan langsung, dan after-movie akan ditambahkan setelah kegiatan berlangsung.</p>
+            <Link className="button on-dark" href="/kemah#kejora">Lihat halaman kegiatan <IconArrow size={18} /></Link>
+          </div>
         </div>
       </section>
     </main>

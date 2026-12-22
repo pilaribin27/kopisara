@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KOPISARA
 
-## Getting Started
+Website informasi wisata, peta kawasan, edukasi SEHATARA, dan kegiatan KEJORA di Bukit Pasir Halang, Desa Cigalontang.
 
-First, run the development server:
+## Menjalankan lokal
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka `http://localhost:3000`. Perintah pemeriksaan yang tersedia:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run lint
+npm run build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Struktur konten
 
-## Learn More
+- `app/` menyimpan halaman beranda, peta, herbal, panduan kemah, dan tentang.
+- `components/` menyimpan navigasi, katalog herbal, ikon, dan peta Leaflet.
+- `data/content.ts` menyimpan konten situs yang dipakai komponen.
+- `assets/map.geojson` adalah sumber geometri; langkah otomatis sebelum `dev` dan `build` menyalinnya ke `data/map.json` untuk halaman peta. `assets/layer.kml` adalah berkas KML sumber.
+- `public/images/`, `public/branding/`, dan `public/docs/` menyimpan aset publik yang dipakai website.
+- `assets/redesignfigma/code/` menyimpan ekspor desain Figma sebagai referensi.
 
-To learn more about Next.js, take a look at the following resources:
+Situs ini memakai data dan aset lokal, tanpa koneksi database. Perubahan konten atau geometri diterbitkan bersama deployment berikutnya.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploy
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Hubungkan repositori ini ke Vercel dan deploy sebagai aplikasi Next.js. Tile citra satelit pada peta memerlukan koneksi internet; tombol mode hemat data menyembunyikan tile dan tetap menampilkan jalur, titik, serta zonasi.

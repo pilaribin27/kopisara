@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
+import { Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import SiteNav from "@/components/site-nav";
+
+const sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+const serif = Newsreader({ subsets: ["latin"], variable: "--font-serif", display: "swap", style: ["normal", "italic"] });
 
 export const metadata: Metadata = {
   title: {
@@ -14,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="id">
+    <html lang="id" className={`${sans.variable} ${serif.variable}`}>
       <body>
         <div className="site-shell">
           <header className="site-header">
@@ -23,15 +27,25 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <Image className="brand-logo" src="/branding/kkn-cigalontang.webp" alt="" width={40} height={40} priority />
                 <Image className="brand-logo" src="/branding/pilaribin27.webp" alt="" width={40} height={40} priority />
               </span>
-              <span><strong>KOPISARA</strong><small>Bukit Pasir Halang</small></span>
+              <span className="brand-text"><strong>KOPISARA</strong><small>Bukit Pasir Halang</small></span>
             </Link>
             <SiteNav />
           </header>
           {children}
           <footer className="site-footer">
-            <div className="footer-brand"><strong>KOPISARA</strong></div>
-            <p>Kopi, Pemetaan, Informasi Wisata, dan Ruang Alam.</p>
-            <p className="muted">Hutan Lindung Bukit Pasir Halang · Desa Cigalontang · Tasikmalaya</p>
+            <div className="footer-inner">
+              <div className="footer-about">
+                <strong className="footer-wordmark">KOPISARA</strong>
+                <p>Kopi, Pemetaan, Informasi Wisata, dan Ruang Alam.</p>
+                <p>Hutan Lindung Bukit Pasir Halang, Desa Cigalontang, Kabupaten Tasikmalaya.</p>
+              </div>
+              <nav className="footer-links" aria-label="Tautan footer">
+                <Link href="/peta">Peta kawasan</Link>
+                <Link href="/herbal">Herbal SEHATARA</Link>
+                <Link href="/kemah">Panduan camp</Link>
+                <Link href="/tentang">Tentang</Link>
+              </nav>
+            </div>
             <p className="footer-credit">KKN Tematik 27 Universitas Siliwangi · 2026</p>
           </footer>
         </div>
